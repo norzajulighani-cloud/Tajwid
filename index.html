@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tajwid Fun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables untuk Tema */
+        :root {
+            --primary: #FF9F1C;
+            --secondary: #2EC4B6;
+            --accent: #E71D36;
+            --background: #F0F4F8;
+            --text: #011627;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .arabic {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            direction: rtl;
+            color: var(--text);
+            line-height: 2.5; 
+            padding: 10px 0;
+        }
+
+        .highlight {
+            background-color: rgba(255, 159, 28, 0.15); 
+            border-bottom: 2px solid rgba(255, 159, 28, 0.6);
+            border-radius: 4px;
+            padding: 0 4px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        header {
+            background-color: var(--secondary);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2rem;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .section-title { margin-bottom: 1rem; color: var(--text); font-weight: 800; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-next-out { animation: cardNextOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .card-next-in { animation: cardNextIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .card-prev-out { animation: cardPrevOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        .card-prev-in { animation: cardPrevIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        @keyframes cardNextOut {
+            from { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+            to { transform: translateX(-60px) rotate(-6deg) scale(0.9); opacity: 0; }
+        }
+        @keyframes cardNextIn {
+            from { transform: translateX(60px) rotate(6deg) scale(0.9); opacity: 0; }
+            to { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+        }
+        @keyframes cardPrevOut {
+            from { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+            to { transform: translateX(60px) rotate(6deg) scale(0.9); opacity: 0; }
+        }
+        @keyframes cardPrevIn {
+            from { transform: translateX(-60px) rotate(-6deg) scale(0.9); opacity: 0; }
+            to { transform: translateX(0) rotate(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); background-color: #10b981; color: white; border-color: #10b981;}
+            100% { transform: scale(1); background-color: #10b981; color: white; border-color: #10b981;}
+        }
+        @keyframes shake-red {
+            0%, 100% { transform: translateX(0); background-color: #ef4444; color: white; border-color: #ef4444;}
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .correct-anim { animation: pulse-green 0.5s forwards; }
+        .wrong-anim { animation: shake-red 0.5s forwards; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s;
+            box-shadow: 0 5px 0px #cf7d11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0px #cf7d11;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(3px) scale(0.98);
+            box-shadow: 0 2px 0px #cf7d11;
+        }
+
+        .btn:disabled {
+            background-color: #cbd5e1;
+            box-shadow: 0 5px 0px #94a3b8;
+            cursor: not-allowed;
+            color: #64748b;
+        }
+
+        .btn-secondary { background-color: var(--secondary); box-shadow: 0 5px 0px #22998e; }
+        .btn-secondary:hover:not(:disabled) { box-shadow: 0 7px 0px #22998e; }
+        .btn-secondary:active:not(:disabled) { box-shadow: 0 2px 0px #22998e; }
+
+        .btn-accent { background-color: var(--accent); box-shadow: 0 5px 0px #bd182c; }
+        .btn-accent:hover:not(:disabled) { box-shadow: 0 7px 0px #bd182c; }
+        .btn-accent:active:not(:disabled) { box-shadow: 0 2px 0px #bd182c; }
+
+        .btn-back { background-color: #e2e8f0; color: #475569; box-shadow: 0 5px 0px #cbd5e1; margin-top: 20px;}
+        .btn-back:hover { box-shadow: 0 7px 0px #cbd5e1; }
+        .btn-back:active { box-shadow: 0 2px 0px #cbd5e1; }
+
+        .menu-group { margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+        .flashcard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; color: #64748b; font-weight: bold; }
+
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 60vh;
+            min-height: 420px;
+            max-height: 550px;
+            margin: 1rem 0 2rem 0;
+            cursor: pointer;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .flashcard.is-flipped { transform: rotateY(180deg); }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 3px solid var(--secondary);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .flashcard-front { background: var(--card-bg); text-align: center; }
+        .flashcard-back { transform: rotateY(180deg); background: var(--secondary); color: white; text-align: center; }
+        .flashcard-content-wrapper { width: 100%; height: 100%; display: flex; flex-direction: column; }
+
+        .flashcard-nav { display: flex; gap: 10px; width: 100%; }
+        .flashcard-nav .btn { flex: 1; width: auto; padding: 12px 5px; font-size: 1rem; }
+
+        .fc-title { font-size: 1.6rem; color: var(--primary); margin-bottom: 1rem; font-weight: 800;}
+        .fc-desc { font-size: 1.05rem; line-height: 1.6; white-space: pre-line; color: #334155; margin-bottom: 2rem;}
+        .fc-hint { color: #94a3b8; font-size: 0.9rem; margin-top: auto; padding-top: 1rem; padding-bottom: 0.5rem;}
+        
+        .fc-back-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 1rem; border-bottom: 2px dashed rgba(255,255,255,0.4); padding-bottom: 0.5rem; width: 100%;}
+        
+        .fc-back-content { 
+            font-size: 1.1rem; 
+            line-height: 1.6; 
+            white-space: pre-line; 
+            display: block; 
+            flex: 1;
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        .quiz-container { background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .question-text { font-size: 1.2rem; font-weight: bold; margin-bottom: 1.5rem; color: var(--text); }
+        .option-btn { background: #f8fafc; color: var(--text); border: 2px solid #e2e8f0; padding: 15px; border-radius: 12px; width: 100%; margin-bottom: 10px; font-size: 1.1rem; cursor: pointer; transition: transform 0.15s ease, background-color 0.2s ease; text-align: left; }
+        .option-btn:hover:not(:disabled) { background: #e2e8f0; transform: translateY(-2px); }
+        .option-btn:active:not(:disabled) { transform: scale(0.98); }
+        
+        #score-display { font-size: 1.5rem; font-weight: bold; color: var(--primary); margin: 1rem 0; }
+
+        .practice-card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); text-align: center; border: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+        .rule-label { font-size: 0.9rem; font-weight: bold; color: var(--secondary); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px;}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Tajwid Fun</h1>
+        <p>Belajar Tajwid Jadi Lebih Asyik</p>
+    </header>
+
+    <main>
+        <div id="home-screen" class="fade-in">
+            <div class="menu-group">
+                <h2 class="section-title text-center">Materi Belajar</h2>
+                <div class="menu-grid">
+                    <button class="btn" onclick="startModule('pengantar')">Modul 1: Pengantar Tajwid</button>
+                    <button class="btn" onclick="startModule('nunmati')">Modul 2: Nun Mati & Tanwin</button>
+                </div>
+            </div>
+
+            <div class="menu-group">
+                <h2 class="section-title text-center">Zona Evaluasi</h2>
+                <div class="menu-grid">
+                    <button class="btn btn-secondary" onclick="startQuiz(1)">Kuis 1: Tebak Hukumnya</button>
+                    <button class="btn btn-secondary" onclick="startQuiz(2)">Kuis 2: Cari Ayatnya</button>
+                    <button class="btn btn-accent" onclick="startTartil()">📖 Latihan Tartil</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="flashcard-screen" class="hidden fade-in">
+            <div class="flashcard-header">
+                <span id="module-title">Nama Modul</span>
+                <span id="flashcard-progress">1/5</span>
+            </div>
+            
+            <div id="flashcard-container" class="flashcard-container" onclick="flipCard()">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-face flashcard-front">
+                        <div class="flashcard-content-wrapper" id="content-front">
+                            <h2 class="fc-title" id="fc-title"></h2>
+                            <div class="fc-desc" id="fc-desc"></div>
+                            <div class="fc-hint">Ketuk kartu untuk melihat penjelasan</div>
+                        </div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <div class="flashcard-content-wrapper" id="content-back">
+                            <div class="fc-back-title">Contoh Penerapan</div>
+                            <div class="fc-back-content" id="fc-back-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flashcard-nav">
+                <button class="btn btn-secondary" id="btn-prev" onclick="prevCard()">Mundur</button>
+                <button class="btn btn-secondary" id="btn-next" onclick="nextCard()">Lanjut</button>
+            </div>
+            <button class="btn btn-back" onclick="showScreen('home-screen')">Kembali ke Beranda</button>
+        </div>
+
+        <div id="practice-screen" class="hidden fade-in">
+            <h2 class="section-title text-center">Praktik Tilawah</h2>
+            <p class="text-center" style="color: #64748b; margin-bottom: 1.5rem; line-height: 1.5;">Bacalah ayat-ayat Al-Qur'an utuh di bawah ini dan praktikkan hukum tajwid yang baru saja dipelajari.</p>
+            
+            <div id="practice-container" style="display: flex; flex-direction: column;"></div>
+            
+            <button class="btn btn-back" onclick="showScreen('home-screen')">Kembali ke Beranda</button>
+        </div>
+
+        <div id="tartil-screen" class="hidden fade-in">
+            <h2 class="section-title text-center" style="color: var(--accent);">Latihan Tartil</h2>
+            <p class="text-center" style="color: #64748b; margin-bottom: 1.5rem; line-height: 1.5;">
+                Bacalah ayat panjang di bawah ini dengan pelan dan teliti. Uji kemampuan Anda dengan menemukan semua kombinasi hukum Nun Mati & Tanwin di dalamnya!
+            </p>
+            
+            <div id="tartil-container" style="display: flex; flex-direction: column;"></div>
+            
+            <button class="btn btn-back" onclick="showScreen('home-screen')">Kembali ke Beranda</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden fade-in">
+            <div class="quiz-container">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; color: #64748b; font-weight:bold;">
+                    <span id="quiz-title">Kuis</span>
+                    <span id="quiz-progress">Soal 1/5</span>
+                </div>
+                
+                <div id="question-container" class="fade-in">
+                    <p id="quiz-question" class="question-text"></p>
+                    <div id="quiz-options"></div>
+                </div>
+
+                <div id="result-container" class="hidden text-center fade-in">
+                    <h2>Kuis Selesai!</h2>
+                    <p id="score-display"></p>
+                    <button class="btn" onclick="showScreen('home-screen')">Beranda</button>
+                </div>
+            </div>
+            <button class="btn btn-back" id="btn-cancel-quiz" onclick="showScreen('home-screen')">Akhiri Kuis</button>
+        </div>
+    </main>
+
+    <script>
+        const modulesData = {
+            pengantar: {
+                title: "Pengantar Tajwid",
+                cards: [
+                    { 
+                        title: "Pengertian Tajwid", 
+                        desc: "<b>Secara Bahasa:</b>\nBerasal dari kata <b><span class='arabic' style='font-size: 1.5rem; color: var(--primary);'>تَحْسِين</span></b> yang berarti memperindah atau membaguskan.\n\n<b>Secara Istilah:</b>\nIlmu untuk mengeluarkan setiap huruf hijaiyah dari tempat keluarnya (makhraj) dengan memberikan hak dan mustahaknya (sifat-sifatnya).", 
+                        backContent: "<b>Contoh Penerapan:</b>\n\nMenyempurnakan pengucapan huruf <b><span class='arabic' style='font-size: 1.2rem;'>( خ )</span></b> yang tebal, atau memberikan dengung (ghunnah) pada huruf <b><span class='arabic' style='font-size: 1.2rem;'>( م )</span></b> dan <b><span class='arabic' style='font-size: 1.2rem;'>( ن )</span></b> yang bertasydid." 
+                    },
+                    { 
+                        title: "Tujuan Mempelajari", 
+                        desc: "Tujuan utamanya adalah menjaga lisan dari kesalahan (<b><span class='arabic' style='font-size: 1.5rem; color: var(--primary);'>اللَّحْن</span></b>) saat membaca kitab Allah (Al-Qur'an) agar makna dan lafaznya tetap terjaga keasliannya.", 
+                        backContent: "<b>Kesalahan terbagi dua:</b>\n\n1. <b><span class='arabic' style='font-size: 1.5rem;'>اللَّحْنُ الْجَلِيُّ</span> (Fatal):</b>\nKesalahan harakat/huruf yang mengubah makna ayat.\n\n2. <b><span class='arabic' style='font-size: 1.5rem;'>اللَّحْنُ الْخَفِيُّ</span> (Ringan):</b>\nMeninggalkan sifat huruf, seperti kurang dengung atau panjangnya kurang tepat." 
+                    },
+                    { 
+                        title: "Hukum Mempelajari", 
+                        desc: "<b>Mempelajari Teorinya:</b>\nHukumnya adalah <b><span class='arabic' style='font-size: 1.5rem; color: var(--primary);'>فَرْضُ كِفَايَةٍ</span></b> (Kewajiban kolektif sebagian umat).\n\n<b>Membaca dengan Tajwid (Praktik):</b>\nHukumnya adalah <b><span class='arabic' style='font-size: 1.5rem; color: var(--primary);'>فَرْضُ عَيْنٍ</span></b> (Wajib bagi setiap individu muslim).", 
+                        backContent: "<b>Dalil (QS. Al-Muzzammil: 4)</b>\n\n<span class='arabic'>وَرَتِّلِ الْقُرْاٰنَ تَرْتِيْلًاۗ</span>" 
+                    }
+                ]
+            },
+            nunmati: {
+                title: "Hukum Nun Mati & Tanwin",
+                cards: [
+                    { 
+                        title: "Izhar Halqi", 
+                        desc: "<b><span class='arabic' style='font-size: 1.8rem; display: block; margin-bottom: 5px; color: var(--primary);'>الإِظْهَارُ الْحَلْقِيُّ</span></b>Terjadi apabila Nun Sukun (نْ) atau Tanwin (ـً ـٍ ـٌ) bertemu huruf tenggorokan:\n<span class='arabic' style='font-size: 1.5rem; display: block; margin: 10px 0; color: #334155;'>( ء, هـ, ع, ح, غ, خ )</span>Cara membaca: <b>JELAS</b> tanpa didengungkan.", 
+                        backContent: "<span class='arabic'><span class='highlight'>مِنْ خَ</span>وْفٍ</span>\n\n<span class='arabic'><span class='highlight'>عَذَابٌ أَلِ</span>يْمٌ</span>\n\n<span class='arabic'><span class='highlight'>مِنْ هَ</span>ادٍ</span>" 
+                    },
+                    { 
+                        title: "Idgham Bighunnah", 
+                        desc: "<b><span class='arabic' style='font-size: 1.8rem; display: block; margin-bottom: 5px; color: var(--primary);'>الإِدْغَامُ بِغُنَّةٍ</span></b>Terjadi apabila Nun Sukun / Tanwin bertemu huruf:\n<span class='arabic' style='font-size: 1.5rem; display: block; margin: 10px 0; color: #334155;'>( ي, ن, م, و )</span>Cara membaca: Suara dimasukkan ke huruf depannya dan <b>DIDENGUNGKAN</b> (ditahan 2-3 ketukan).", 
+                        backContent: "<span class='arabic'><span class='highlight'>مَنْ يَّ</span>عْمَلْ</span>\n\n<span class='arabic'><span class='highlight'>مِنْ مَّ</span>اءٍ</span>\n\n<span class='arabic'>يَوْمَئِ<span class='highlight'>ذٍ نَّ</span>اعِمَةٌ</span>" 
+                    },
+                    { 
+                        title: "Idgham Bilaghunnah", 
+                        desc: "<b><span class='arabic' style='font-size: 1.8rem; display: block; margin-bottom: 5px; color: var(--primary);'>الإِدْغَامُ بِلَا غُنَّةٍ</span></b>Terjadi apabila Nun Sukun / Tanwin bertemu huruf:\n<span class='arabic' style='font-size: 1.5rem; display: block; margin: 10px 0; color: #334155;'>( ل, ر )</span>Cara membaca: Suara dimasukkan ke huruf depannya namun <b>JELAS / TANPA DENGUNG</b>.", 
+                        backContent: "<span class='arabic'><span class='highlight'>مِنْ لَّ</span>دُنْهُ</span>\n\n<span class='arabic'><span class='highlight'>غَفُوْرٌ رَّ</span>حِيْمٌ</span>\n\n<span class='arabic'><span class='highlight'>مِنْ رَّ</span>بِّهِمْ</span>" 
+                    },
+                    { 
+                        title: "Iqlab", 
+                        desc: "<b><span class='arabic' style='font-size: 1.8rem; display: block; margin-bottom: 5px; color: var(--primary);'>الإِقْلَابُ</span></b>Terjadi apabila Nun Sukun / Tanwin bertemu huruf:\n<span class='arabic' style='font-size: 1.5rem; display: block; margin: 10px 0; color: #334155;'>( ب )</span>Cara membaca: Suara diganti menjadi suara Mim (م) dan <b>DIDENGUNGKAN</b>.", 
+                        backContent: "<span class='arabic'><span class='highlight'>مِنْ بَ</span>عْدِ</span>\n\n<span class='arabic'><span class='highlight'>سَمِيْعٌۢ بَ</span>صِيْرٌ</span>\n\n<span class='arabic'>أَ<span class='highlight'>نْۢبِ</span>ئْهُمْ</span>" 
+                    },
+                    { 
+                        title: "Ikhfa Haqiqi", 
+                        desc: "<b><span class='arabic' style='font-size: 1.8rem; display: block; margin-bottom: 5px; color: var(--primary);'>الإِخْفَاءُ الْحَقِيقِيُّ</span></b>Terjadi apabila Nun Sukun / Tanwin bertemu 15 huruf sisa:\n<span class='arabic' style='font-size: 1.3rem; display: block; margin: 10px 0; color: #334155; line-height: 1.8;'>( ت, ث, ج, د, ذ, ز, س, ش, ص, ض, ط, ظ, ف, ق, ك )</span>Cara membaca: <b>SAMAR</b> (antara Izhar dan Idgham) dan <b>DIDENGUNGKAN</b>.", 
+                        backContent: "<span class='arabic'><span class='highlight'>مِنْ قَ</span>بْلِ</span>\n\n<span class='arabic'><span class='highlight'>شَيْءٍ قَ</span>دِيْرٌ</span>\n\n<span class='arabic'><span class='highlight'>مِنْ شَ</span>رِّ</span>" 
+                    }
+                ]
+            }
+        };
+
+        const practiceData = {
+            nunmati: [
+                { rule: "Izhar Halqi", ayat: "وَأَمَّا <span class='highlight'>مَنْ خَ</span>افَ مَقَامَ رَبِّهِ" },
+                { rule: "Idgham Bighunnah", ayat: "فَمَ<span class='highlight'>نْ يَّ</span>عْمَلْ مِثْقَالَ ذَرَّةٍ <span class='highlight'>خَيْرًا يَّ</span>رَهُ" },
+                { rule: "Idgham Bilaghunnah", ayat: "قَيِّمًا لِيُنْذِرَ بَأْسًا شَدِيدًا <span class='highlight'>مِنْ لَّ</span>دُنْهُ" },
+                { rule: "Iqlab", ayat: "كَلَّا لَيُ<span class='highlight'>نْۢبَ</span>ذَنَّ فِي الْحُطَمَةِ" },
+                { rule: "Ikhfa Haqiqi", ayat: "وَمِ<span class='highlight'>نْ شَ</span>رِّ حَاسِدٍ إِذَا حَسَدَ" }
+            ]
+        };
+
+        // DATA AYAT UNTUK LATIHAN TARTIL
+        const tartilData = [
+            "مَّثَلُ الَّذِينَ يُنفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنبُلَةٍ مِّائَةُ حَبَّةٍ ۗ وَاللَّهُ يُضَاعِفُ لِمَن يَشَاءُ ۗ وَاللَّهُ وَاسِعٌ عَلِيمٌ",
+            "فِي قُلُوبِهِم مَّرَضٌ فَزَادَهُمُ اللَّهُ مَرَضًا ۖ وَلَهُمْ عَذَابٌ أَلِيمٌ بِمَا كَانُوا يَكْذِبُونَ",
+            "وَمَا تُقَدِّمُوا لِأَنفُسِكُم مِّنْ خَيْرٍ تَجِدُوهُ عِندَ اللَّهِ هُوَ خَيْرًا وَأَعْظَمَ أَجْرًا ۚ وَاسْتَغْفِرُوا اللَّهَ ۖ إِنَّ اللَّهَ غَفُورٌ رَّحِيمٌ"
+        ];
+
+                const quiz1Data = [
+            { q: "Hukum praktik membaca Al-Qur'an dengan ilmu tajwid bagi setiap muslim adalah...", options: ["Sunnah Muakkadah", "Fardu Kifayah", "Fardu Ain"], answer: 2 },
+            { q: "Apa hukum bacaan pada potongan ayat ini: <br><span class='arabic' style='display:block; margin-top:10px;'><span class='highlight'>مِنْ شَ</span>رِّ</span>", options: ["Izhar Halqi", "Ikhfa Haqiqi", "Iqlab"], answer: 1 },
+            { q: "Apa hukum bacaan pada potongan ayat ini: <br><span class='arabic' style='display:block; margin-top:10px;'><span class='highlight'>مَنْ يَّ</span>عْمَلْ</span>", options: ["Idgham Bighunnah", "Idgham Bilaghunnah", "Ikhfa Haqiqi"], answer: 0 },
+            { q: "Apa hukum bacaan pada potongan ayat ini: <br><span class='arabic' style='display:block; margin-top:10px;'><span class='highlight'>عَذَابٌ أَلِ</span>يْمٌ</span>", options: ["Iqlab", "Idgham Bighunnah", "Izhar Halqi"], answer: 2 },
+            { q: "Apa hukum bacaan pada potongan ayat ini: <br><span class='arabic' style='display:block; margin-top:10px;'><span class='highlight'>مِنْ بَ</span>عْدِ</span>", options: ["Ikhfa Haqiqi", "Iqlab", "Izhar Halqi"], answer: 1 }
+        ];
+
+
+        const quiz2Data = [
+            { q: "Manakah ayat di bawah ini yang mengandung hukum <b>Ikhfa Haqiqi</b>?", options: ["مِنْ خَوْفٍ", "مِنْ شَرِّ", "مِنْ بَعْدِ"], optionsClass: 'arabic', answer: 1 },
+            { q: "Manakah ayat di bawah ini yang mengandung hukum <b>Idgham Bilaghunnah</b>?", options: ["مِنْ لَّدُنْهُ", "غَفُوْرٌ رَحِيْمٌ", "Keduanya benar"], optionsClass: 'arabic', answer: 2 },
+          { q: "Manakah ayat di bawah ini yang mengandung hukum <b>Idgham Bighunnah</b>?", options: ["مِنْ نِعْمَةٍ", "أَنْعَمْتَ", "عَذَابٌ أَلِيْمٌ"], optionsClass: 'arabic', answer: 0 },
+            // Tambahan Soal ke-4
+            { q: "Manakah ayat di bawah ini yang mengandung hukum <b>Iqlab</b>?", options: ["مِنْ بَعْدِ", "عَذَابٌ أَلِيْمٌ", "مِنْ رَّبِّهِمْ"], optionsClass: 'arabic', answer: 0 },
+            // Tambahan Soal ke-5
+            { q: "Manakah ayat di bawah ini yang mengandung hukum <b>Izhar Halqi</b>?", options: ["مِنْ لَّدُنْهُ", "مَنْ يَّعْمَلْ", "مِنْ هَادٍ"], optionsClass: 'arabic', answer: 2 }
+        ];
+
+        function showScreen(screenId) {
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('flashcard-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('practice-screen').classList.add('hidden');
+            document.getElementById('tartil-screen').classList.add('hidden'); // Sembunyikan layar tartil
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function triggerAnimation(elementId, animationClass) {
+            const el = document.getElementById(elementId);
+            el.classList.remove(animationClass);
+            void el.offsetWidth;
+            el.classList.add(animationClass);
+        }
+
+        let currentModuleKey = '';
+        let currentCard = 0;
+        
+        function startModule(moduleKey) {
+            currentModuleKey = moduleKey;
+            currentCard = 0;
+            document.getElementById('module-title').innerText = modulesData[moduleKey].title;
+            
+            const container = document.getElementById('flashcard-container');
+            container.className = 'flashcard-container'; 
+            
+            renderCardContent(); 
+            showScreen('flashcard-screen');
+            document.getElementById('flashcard').classList.remove('is-flipped');
+        }
+
+        function startPractice(moduleKey) {
+            const container = document.getElementById('practice-container');
+            container.innerHTML = '';
+            
+            if (practiceData[moduleKey]) {
+                practiceData[moduleKey].forEach(item => {
+                    container.innerHTML += `
+                        <div class="practice-card">
+                            <div class="rule-label">${item.rule}</div>
+                            <div class="arabic">${item.ayat}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                container.innerHTML = '<p class="text-center">Belum ada praktik untuk modul ini.</p>';
+            }
+            
+            showScreen('practice-screen');
+        }
+
+        // FUNGSI BARU UNTUK LAYAR LATIHAN TARTIL
+        function startTartil() {
+            const container = document.getElementById('tartil-container');
+            container.innerHTML = '';
+            
+            tartilData.forEach(ayat => {
+                container.innerHTML += `
+                    <div class="practice-card">
+                        <div class="arabic">${ayat}</div>
+                    </div>
+                `;
+            });
+            
+            showScreen('tartil-screen');
+        }
+
+        function renderCardContent() {
+            const moduleInfo = modulesData[currentModuleKey];
+            const card = moduleInfo.cards[currentCard];
+            
+            document.getElementById('fc-title').innerHTML = card.title;
+            document.getElementById('fc-desc').innerHTML = card.desc;
+            document.getElementById('fc-back-content').innerHTML = card.backContent;
+            
+            document.getElementById('flashcard-progress').innerText = `${currentCard + 1} / ${moduleInfo.cards.length}`;
+
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+
+            btnPrev.disabled = currentCard === 0;
+            
+            if (currentCard === moduleInfo.cards.length - 1) {
+                if (currentModuleKey === 'pengantar') {
+                    btnNext.innerHTML = "Selesai Modul";
+                    btnNext.onclick = () => { showScreen('home-screen'); };
+                } else {
+                    btnNext.innerHTML = "Mulai Praktik";
+                    btnNext.onclick = () => { startPractice(currentModuleKey); };
+                }
+                btnNext.classList.remove('btn-secondary'); 
+            } else {
+                btnNext.innerHTML = "Lanjut";
+                btnNext.classList.add('btn-secondary'); 
+                btnNext.onclick = nextCard;
+            }
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('is-flipped');
+        }
+
+        function nextCard() {
+            const moduleInfo = modulesData[currentModuleKey];
+            if (currentCard < moduleInfo.cards.length - 1) {
+                const container = document.getElementById('flashcard-container');
+                container.className = 'flashcard-container card-next-out';
+                
+                setTimeout(() => {
+                    currentCard++;
+                    document.getElementById('flashcard').classList.remove('is-flipped');
+                    renderCardContent();
+                    container.className = 'flashcard-container card-next-in';
+                }, 250); 
+            }
+        }
+
+        function prevCard() {
+            if (currentCard > 0) {
+                const container = document.getElementById('flashcard-container');
+                container.className = 'flashcard-container card-prev-out';
+                
+                setTimeout(() => {
+                    currentCard--;
+                    document.getElementById('flashcard').classList.remove('is-flipped');
+                    renderCardContent();
+                    container.className = 'flashcard-container card-prev-in';
+                }, 250);
+            }
+        }
+
+        let currentQuizData = [];
+        let currentQuestionIdx = 0;
+        let score = 0;
+
+        function startQuiz(type) {
+            isQuiz2Active = (type === 2); 
+            // Mengambil data kuis tanpa diacak urutan soalnya
+            currentQuizData = type === 1 ? [...quiz1Data] : [...quiz2Data];
+            
+            // Baris "currentQuizData.sort(() => Math.random() - 0.5);" SUDAH DIHAPUS DARI SINI
+            
+            currentQuestionIdx = 0;
+            score = 0;
+            
+            document.getElementById('quiz-title').innerText = type === 1 ? "Kuis 1: Tebak Hukum" : "Kuis 2: Cari Ayat";
+            document.getElementById('question-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+            document.getElementById('btn-cancel-quiz').classList.remove('hidden');
+
+            loadQuestion();
+            showScreen('quiz-screen');
+        }
+
+                function loadQuestion() {
+            triggerAnimation('question-container', 'fade-in');
+            
+            const qData = currentQuizData[currentQuestionIdx];
+            document.getElementById('quiz-progress').innerText = `Soal ${currentQuestionIdx + 1}/${currentQuizData.length}`;
+            document.getElementById('quiz-question').innerHTML = qData.q;
+            
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+
+            // MENGACAK PILIHAN GANDA (OPTIONS)
+            let shuffledOptions = qData.options.map((opt, index) => {
+                return { text: opt, isCorrect: index === qData.answer };
+            });
+            
+            // Acak urutan array pilihan
+            shuffledOptions.sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach((optObj, currentIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                if(qData.optionsClass) {
+                    btn.classList.add(qData.optionsClass);
+                    btn.setAttribute('dir', 'rtl');
+                }
+                btn.innerHTML = optObj.text;
+                
+                // Cari index tombol yang benar di posisi yang baru (setelah diacak)
+                const correctIdx = shuffledOptions.findIndex(o => o.isCorrect);
+                
+                btn.onclick = () => checkAnswer(currentIdx, correctIdx, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIdx, correctIdx, btnElement) {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (selectedIdx === correctIdx) {
+                btnElement.classList.add('correct-anim');
+                score++;
+            } else {
+                btnElement.classList.add('wrong-anim');
+                allBtns[correctIdx].classList.add('correct-anim');
+            }
+
+            setTimeout(() => {
+                currentQuestionIdx++;
+                if (currentQuestionIdx < currentQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1800); 
+        }
+
+        function showResults() {
+            document.getElementById('question-container').classList.add('hidden');
+            document.getElementById('btn-cancel-quiz').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            triggerAnimation('result-container', 'fade-in');
+            
+            const percentage = Math.round((score / currentQuizData.length) * 100);
+            let message = percentage === 100 ? "Sempurna!" : percentage >= 60 ? "Bagus Sekali!" : "Terus Berlatih!";
+
+            document.getElementById('score-display').innerHTML = `Nilai Kamu: ${percentage}<br><span style="font-size: 1.2rem; color: #64748b; font-weight: normal; margin-top: 5px; display: block;">${message}</span>`;
+        }
+    </script>
+</body>
+</html>
